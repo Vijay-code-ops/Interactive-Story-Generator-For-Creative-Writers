@@ -1,0 +1,71 @@
+import streamlit as st
+import streamlit.components.v1 as components
+
+# HTML and JavaScript block for the Manga Viewer
+MANGA_STORY_VIEWER_COMPONENT = """
+<div id="manga-story-container"></div>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/17.0.2/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/17.0.2/umd/react-dom.production.min.js"></script>
+<script>
+const MangaStoryViewer = ({ story, theme }) => {
+  const storyPanels = story.split('\\n').filter(line => line.trim());
+  
+  const themes = {
+    Horror: { bg: 'bg-slate-900', text: 'text-red-400' },
+    Action: { bg: 'bg-amber-100', text: 'text-orange-900' },
+    Romance: { bg: 'bg-pink-50', text: 'text-pink-800' },
+    Comedy: { bg: 'bg-yellow-50', text: 'text-yellow-900' },
+    Historical: { bg: 'bg-orange-50', text: 'text-amber-900' },
+    'Science Fiction': { bg: 'bg-blue-50', text: 'text-blue-900' },
+  };
+  
+  const { bg, text } = themes[theme] || { bg: 'bg-gray-100', text: 'text-gray-900' };
+
+  return React.createElement('div', { className: `p-6 ${bg} min-h-screen` },
+    React.createElement('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto' },
+      storyPanels.map((panel, idx) =>
+        React.createElement('div', { key: idx, className: `rounded-lg shadow-xl p-4 ${bg} ${text}` },
+          React.createElement('p', { className: 'text-lg font-bold' }, panel)
+        )
+      )
+    )
+  );
+};
+
+const story = JSON.parse(document.currentScript.getAttribute('story'));
+const theme = document.currentScript.getAttribute('theme');
+
+ReactDOM.render(
+  React.createElement(MangaStoryViewer, { story, theme }),
+  document.getElementById('manga-story-container')
+);
+</script>
+"""
+
+# Python function to render the Manga Viewer component
+def create_manga_viewer(story, theme):
+    components.html(
+        f"""
+        <script 
+            story='{story.replace("'", "\\'").replace("\\n", "\\\\n")}' 
+            theme='{theme}'
+        >
+        {MANGA_STORY_VIEWER_COMPONENT}
+        </script>
+        """,
+        height=800,
+    )
+
+# Streamlit App
+st.title("Manga Story Viewer")
+
+# Sidebar for user inputs
+st.sidebar.header("Customize Your Manga Viewer")
+story_input = st.sidebar.text_area("Enter your story (each line represents a panel):", 
+                                   value="Once upon a time...\nIn a distant land...\nThere lived a hero.\nThey overcame all odds!")
+theme_input = st.sidebar.selectbox("Select a theme:", 
+                                   ["Action", "Horror", "Romance", "Comedy", "Historical", "Science Fiction"])
+
+# Render the Manga Viewer
+create_manga_viewer(story_input, theme_input)
